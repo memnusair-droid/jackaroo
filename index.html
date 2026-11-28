@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دوري الأساطير</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: a proud neighbourhood league — warm, competitive, clear at a glance.
+IDEA: the champion's playing card on a felt card table; standings below like a club scoreboard.
+PICTURE: a big tilted playing card for the month leader, with rank corners and a gold crown mark.
+COLOUR and TYPE: deep table-felt green, white, one gold accent; Cairo for names/numbers, Plex Arabic for text.
+LAYOUT: felt band with card + month facts, tab switch (الشهر / الإجمالي), stacked scoreboards.
+*/
+:root{color-scheme:light dark;
+--felt:#173f31;--felt2:#0f2e23;--gold:#d4a72c;--gold2:#f0d27a;
+--bg:light-dark(#f4f6f4,#0c1512);--card:light-dark(#ffffff,#13201b);--ink:light-dark(#13251e,#e8efe9);
+--mute:light-dark(#5d6f67,#93a59c);--line:light-dark(#e1e8e3,#22332c);--soft:light-dark(#eef4f0,#18291f);
+--win:light-dark(#1d7a4f,#5fd39a);--loss:light-dark(#b3452f,#ff8c72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num,.nm{font-family:Cairo,"IBM Plex Sans Arabic",sans-serif}
+.band{padding:clamp(22px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+header.band{background:radial-gradient(120% 90% at 85% 0%,#215a45 0%,var(--felt) 45%,var(--felt2) 100%);color:#fff;padding-bottom:clamp(30px,5vw,64px)}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(30px,6vw,48px);font-weight:900;line-height:1.05;letter-spacing:0}
+.sub{color:#cfe2d8;font-size:15px}
+.hero{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;margin-top:26px}
+.pc{position:relative;aspect-ratio:5/7;background:linear-gradient(160deg,#fffdf6,#f3ead2);color:#173f31;border-radius:18px;box-shadow:0 2px 0 #c9b98d,0 24px 40px -14px rgba(0,0,0,.55),inset 0 0 0 2px #fff,inset 0 0 0 8px #fffdf6,inset 0 0 0 9px #d9c58a;transform:rotate(-4deg);padding:28px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.pc .cn{position:absolute;font:800 22px/1 Cairo,sans-serif;color:var(--gold)}
+.pc .cn.a{top:16px;right:18px}.pc .cn.b{bottom:16px;left:18px;transform:rotate(180deg)}
+.pc svg{width:68px;height:52px}
+.pc .lb{font-size:13px;color:#6c5a24;margin-top:8px}
+.pc .who{font:900 clamp(30px,7vw,42px)/1.1 Cairo,sans-serif;margin:6px 0 2px;overflow-wrap:anywhere}
+.pc .pct{font:900 clamp(40px,9vw,58px)/1 Cairo,sans-serif;color:#173f31}
+.pc .rec{font-size:14px;color:#55604f;margin-top:6px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.f{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 16px}
+.f b{display:block;font:800 clamp(24px,4.5vw,34px)/1.15 Cairo,sans-serif;color:#fff;white-space:nowrap}
+.f span{font-size:13px;color:#bcd3c7}
+.f.w{grid-column:1/-1}
+.f.w b{font-size:clamp(19px,3.4vw,24px);white-space:normal}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:6px;padding:10px max(5vw,16px);align-items:center;flex-wrap:wrap}
+.tb{font:700 16px Cairo,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tb[aria-selected=true]{background:var(--felt);border-color:var(--felt);color:#fff}
+.tb:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+select{font:600 16px "IBM Plex Sans Arabic",sans-serif;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin-inline-start:auto}
+main .band{padding-top:22px}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 16px 10px;margin-bottom:20px}
+h2{font-size:22px;margin:0 0 2px;font-weight:800}
+.note{font-size:13px;color:var(--mute);margin:0 0 10px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font:600 12.5px "IBM Plex Sans Arabic",sans-serif;color:var(--mute);text-align:start;padding:6px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+td.n,th.n{text-align:left;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+.nm{font-weight:800;font-size:16px;white-space:normal}
+.rk{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;font:800 14px Cairo,sans-serif;background:var(--soft);color:var(--mute)}
+.r1 .rk{background:var(--gold);color:#2a2006}.r2 .rk{background:#c4ccc8;color:#25302b}.r3 .rk{background:#c98a52;color:#2b1707}
+tr.r1 td{background:light-dark(#fbf5e2,#2a2612)}
+.bar{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.bar i{display:block;height:7px;border-radius:4px;background:var(--felt);min-width:2px}
+:root[data-theme=dark] .bar i{background:#5fd39a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .bar i{background:#5fd39a}}
+.bar b{font:800 15px Cairo,sans-serif;min-width:44px;text-align:left}
+tr.gap td{padding:0;border:0}
+tr.gap div{margin:6px 0;border-top:2px dashed var(--gold);position:relative}
+tr.gap span{position:absolute;top:-11px;right:8px;background:var(--card);padding:0 8px;font-size:12px;color:#9a7b16;font-weight:600}
+tr.new td{color:var(--mute)}tr.new .nm{font-weight:600}
+.w{color:var(--win)}.l{color:var(--loss)}
+.chips{display:flex;gap:3px}.chips i{width:9px;height:9px;border-radius:2px;background:var(--loss);opacity:.75}.chips i.y{background:var(--win);opacity:1}
+.champ{display:flex;flex-wrap:wrap;gap:10px}
+.cm{flex:1 1 150px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--soft)}
+.cm .m{font-size:13px;color:var(--mute)}.cm .p{font:800 20px Cairo,sans-serif}.cm .s{font-size:13px;color:var(--mute)}
+.cm.live{border-style:dashed}
+.empty{color:var(--mute);padding:12px 0}
+footer{color:var(--mute);font-size:13px;text-align:center;padding:10px 16px 40px}
+.scroll{overflow-x:auto}
+[hidden]{display:none!important}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.pc{width:min(270px,78vw);margin:4px auto 6px}table{font-size:14px}td,th{padding-inline:4px}.hide-s{display:none}select{margin-inline-start:0;width:100%}}
+@media(prefers-reduced-motion:no-preference){.pc{animation:deal .7s cubic-bezier(.2,.8,.2,1)}@keyframes deal{from{transform:translateY(-30px) rotate(-14deg);opacity:0}}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="top"><h1>دوري الأساطير</h1><div class="sub" id="upd"></div></div>
+  <div class="hero">
+    <div class="pc" aria-live="polite">
+      <span class="cn a" id="cA">١</span><span class="cn b" id="cB">١</span>
+      <svg viewBox="0 0 68 52" aria-hidden="true"><path d="M6 44 2 12l17 13L34 4l15 21 17-13-4 32Z" fill="#d4a72c" stroke="#9a7b16" stroke-width="2" stroke-linejoin="round"/><rect x="6" y="44" width="56" height="6" rx="2" fill="#9a7b16"/><circle cx="34" cy="4" r="3.5" fill="#f0d27a"/><circle cx="2" cy="12" r="2.8" fill="#f0d27a"/><circle cx="66" cy="12" r="2.8" fill="#f0d27a"/></svg>
+      <div class="lb" id="cLb">متصدر الشهر</div>
+      <div class="who" id="cWho">—</div>
+      <div class="pct" id="cPct"></div>
+      <div class="rec" id="cRec"></div>
+    </div>
+    <div class="facts" id="facts"></div>
+  </div>
+</div></header>
+
+<nav class="tabs" aria-label="الأقسام"><div class="wrap" role="tablist">
+  <button class="tb" role="tab" id="t-month" aria-selected="true">الشهر</button>
+  <button class="tb" role="tab" id="t-overall" aria-selected="false">الإجمالي</button>
+  <select id="mSel" aria-label="اختر الشهر"></select>
+</div></nav>
+
+<main>
+<section class="band" id="v-month"><div class="wrap">
+  <div class="grid">
+    <div class="box"><h2>ترتيب اللاعبين</h2><p class="note" id="mNote"></p><table id="mP"></table></div>
+    <div>
+      <div class="box"><h2 id="dT">آخر يوم لعب</h2><p class="note">بعدد الفوز ثم نسبة الفوز</p><table id="mD"></table></div>
+      <div class="box"><h2>ترتيب الفرق</h2><p class="note" id="tNote"></p><table id="mT"></table></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="v-overall" hidden><div class="wrap">
+  <div class="box"><h2>ترتيب اللاعبين — الإجمالي</h2><p class="note" id="oNote"></p><div class="scroll"><table id="oP"></table></div></div>
+  <div class="grid">
+    <div class="box"><h2>ترتيب الفرق — الإجمالي</h2><p class="note" id="otNote"></p><table id="oT"></table></div>
+    <div class="box"><h2>أبطال الأشهر</h2><p class="note">البطل هو الأول بين المخضرمين في آخر الشهر</p><div class="champ" id="champs"></div></div>
+  </div>
+</div></section>
+</main>
+<footer id="foot"></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script id="games" type="application/json">[["2026-10-19", "ثامر", "تامر🌹", "ريان", "فهد", "ب", null, null], ["2026-10-19", "نصير", "طاهر", "ريان", "فهد", "ب", null, null], ["2026-10-20", "نصير", "طاهر", "ثامر", "تامر🌹", "ب", null, null], ["2026-10-21", "فهد", "نصير", "تامر🌹", "ناصر", "أ", null, null], ["2026-10-21", "فهد", "نصير", "ريان", "طاهر", "أ", null, null], ["2026-10-21", "نصير", "تامر🌹", "ريان", "طاهر", "أ", null, null], ["2026-10-22", "نصير", "تامر🌹", "ريان", "طاهر", "أ", null, null], ["2026-10-22", "نصير", "تامر🌹", "ريان", "طاهر", "أ", null, null], ["2026-10-22", "نصير", "تامر🌹", "ريان", "طاهر", "ب", null, null], ["2026-10-22", "نصير", "تامر🌹", "ريان", "طاهر", "أ", null, null], ["2026-10-23", "ثامر", "ناصر", "ريان", "فهد", "ب", null, null], ["2026-10-23", "ثامر", "تامر🌹", "ريان", "فهد", "أ", null, null], ["2026-10-23", "ثامر", "تامر🌹", "إياد", "ناصر", "ب", null, null], ["2026-10-23", "ريان", "فهد", "إياد", "ناصر", "أ", null, null], ["2026-10-23", "ريان", "فهد", "ثامر", "تامر🌹", "أ", null, null], ["2026-10-23", "ريان", "فهد", "إياد", "ناصر", "أ", null, null], ["2026-10-23", "ريان", "فهد", "ثامر", "تامر🌹", "أ", null, null], ["2026-10-24", "ريان", "فهد", "تامر🌹", "ناصر", "أ", null, null], ["2026-10-24", "ريان", "فهد", "ثامر", "تامر🌹", "ب", null, null], ["2026-10-24", "ناصر", "فهد", "ثامر", "تامر🌹", "ب", null, null], ["2026-10-24", "ناصر", "فهد", "ثامر", "تامر🌹", "ب", null, null], ["2026-10-24", "ناصر", "ريان", "ثامر", "تامر🌹", "ب", null, null], ["2026-10-25", "طاهر", "إياد", "ريان", "فهد", "أ", null, null], ["2026-10-25", "طاهر", "إياد", "ثامر", "نصير", "ب", null, null], ["2026-10-25", "نصير", "ثامر", "تامر🌹", "هيثم", "ب", null, null], ["2026-10-25", "ريان", "فهد", "تامر🌹", "هيثم", "أ", null, null], ["2026-10-25", "ريان", "فهد", "طاهر", "إياد", "أ", null, null], ["2026-10-25", "ريان", "فهد", "نصير", "تامر🌹", "ب", null, null], ["2026-10-25", "نصير", "تامر🌹", "طاهر", "إياد", "أ", null, null], ["2026-10-26", "نصير", "طاهر", "تامر🌹", "ثامر", "أ", null, null], ["2026-10-26", "نصير", "طاهر", "فهد", "ريان", "أ", null, null], ["2026-10-26", "نصير", "طاهر", "تامر🌹", "ثامر", "ب", null, null], ["2026-10-26", "نصير", "تامر🌹", "فهد", "هيثم", "أ", null, null], ["2026-10-26", "نصير", "تامر🌹", "ريان", "طاهر", "أ", null, null], ["2026-10-26", "تامر🌹", "نصير", "هيثم", "فهد", "ب", null, null], ["2026-10-28", "تامر🌹", "ثامر", "فهد", "ريان", "ب", null, null], ["2026-10-28", "تامر🌹", "نصير", "فهد", "ريان", "أ", null, null], ["2026-10-28", "تامر🌹", "نصير", "ثامر", "فهد", "ب", null, null], ["2026-10-28", "تامر🌹", "نصير", "ثامر", "فهد", "أ", null, null], ["2026-10-30", "تامر🌹", "نصير", "فهد", "ريان", "أ", null, null], ["2026-10-30", "نصير", "طاهر", "فهد", "ريان", "أ", null, null], ["2026-10-30", "تامر🌹", "نصير", "فهد", "ناصر", "أ", null, null], ["2026-10-30", "تامر🌹", "نصير", "فهد", "ريان", "ب", null, null], ["2026-10-30", "نصير", "ناصر", "فهد", "ريان", "أ", null, null], ["2026-10-30", "نصير", "تامر🌹", "فهد", "ريان", "ب", null, null], ["2026-11-01", "نصير", "ريان", "ثامر", "طاهر", "أ", null, null], ["2026-11-01", "نصير", "ريان", "طاهر", "فهد", "أ", null, null], ["2026-11-01", "نصير", "ريان", "تامر🌹", "ثامر", "ب", null, null], ["2026-11-01", "فهد", "طاهر", "تامر🌹", "ثامر", "ب", null, null], ["2026-11-01", "ريان", "نصير", "تامر🌹", "ثامر", "أ", null, null], ["2026-11-01", "نصير", "ريان", "تامر🌹", "فهد", "ب", null, null], ["2026-11-04", "نصير", "طاهر", "تامر🌹", "فهد", "ب", null, null], ["2026-11-04", "نصير", "ريان", "تامر🌹", "فهد", "ب", null, null], ["2026-11-04", "نصير", "طاهر", "تامر🌹", "فهد", "أ", null, null], ["2026-11-04", "نصير", "طاهر", "ريان", "فهد", "أ", null, null], ["2026-11-05", "نصير", "ريان", "ثامر", "طاهر", "أ", null, null], ["2026-11-05", "نصير", "ريان", "تامر🌹", "ثامر", "أ", null, null], ["2026-11-05", "نصير", "ريان", "تامر🌹", "طاهر", "أ", null, null], ["2026-11-05", "نصير", "ريان", "تامر🌹", "طاهر", "ب", null, null], ["2026-11-05", "نصير", "ريان", "تامر🌹", "طاهر", "ب", null, null], ["2026-11-06", "نصير", "ثامر", "فهد", "ريان", "أ", null, null], ["2026-11-06", "نصير", "ثامر", "فهد", "ريان", "ب", null, null], ["2026-11-06", "نصير", "ثامر", "فهد", "ريان", "أ", null, null], ["2026-11-07", "ثامر", "تامر🌹", "طاهر", "ناصر", "ب", null, null], ["2026-11-07", "نصير", "ناصر", "فهد", "ريان", "ب", null, null], ["2026-11-07", "ريان", "فهد", "تامر🌹", "ثامر", "أ", null, null], ["2026-11-07", "ريان", "فهد", "طاهر", "ناصر", "أ", null, null], ["2026-11-07", "نصير", "طاهر", "تامر🌹", "ثامر", "ب", null, null], ["2026-11-07", "نصير", "طاهر", "فهد", "تامر🌹", "أ", null, null], ["2026-11-08", "نصير", "تامر🌹", "ريان", "طاهر", "ب", "2026-11-07 23:31", "2026-11-08 00:05"], ["2026-11-08", "نصير", "تامر🌹", "فهد", "عمر", "أ", "2026-11-08 00:19", "2026-11-08 01:09"], ["2026-11-08", "نصير", "تامر🌹", "طاهر", "ريان", "ب", "2026-11-08 01:10", "2026-11-08 02:05"], ["2026-11-08", "عمر", "طاهر", "تامر🌹", "نصير", "ب", null, null], ["2026-11-08", "طاهر", "ريان", "عمر", "نصير", "أ", "2026-11-08 03:06", "2026-11-08 03:59"], ["2026-11-09", "نصير", "ثامر", "طاهر", "ريان", "أ", null, null], ["2026-11-09", "نصير", "ثامر", "طاهر", "تامر🌹", "ب", null, null], ["2026-11-09", "نصير", "عمر", "طاهر", "تامر🌹", "ب", null, null], ["2026-11-09", "فهد", "ريان", "طاهر", "تامر🌹", "أ", null, null], ["2026-11-09", "نصير", "ثامر", "ريان", "فهد", "ب", null, null], ["2026-11-10", "ريان", "نصير", "ثامر", "تامر🌹", "ب", null, null], ["2026-11-10", "طاهر", "إياد", "ثامر", "تامر🌹", "ب", null, null], ["2026-11-10", "نصير", "فهد", "تامر🌹", "ثامر", "أ", null, null], ["2026-11-10", "فهد", "نصير", "ثامر", "طاهر", "ب", null, null], ["2026-11-11", "ريان", "فهد", "إياد", "ثامر", "ب", null, null], ["2026-11-11", "تامر🌹", "طاهر", "إياد", "ثامر", "أ", null, null], ["2026-11-11", "تامر🌹", "طاهر", "نصير", "فهد", "ب", null, null], ["2026-11-11", "إياد", "ريان", "نصير", "فهد", "أ", null, null], ["2026-11-11", "إياد", "ريان", "ثامر", "طاهر", "ب", null, null], ["2026-11-11", "نصير", "فهد", "طاهر", "إياد", "ب", null, null], ["2026-11-12", "نصير", "ثامر", "ريان", "فهد", "أ", null, null], ["2026-11-12", "نصير", "ثامر", "ريان", "فهد", "ب", null, null], ["2026-11-12", "نصير", "ثامر", "ريان", "فهد", "ب", null, null], ["2026-11-12", "نصير", "طاهر", "ريان", "فهد", "ب", null, null], ["2026-11-13", "فهد", "ناصر", "ثامر", "طاهر", "أ", null, null], ["2026-11-13", "نصير", "ريان", "ناصر", "فهد", "ب", null, null], ["2026-11-13", "ناصر", "فهد", "طاهر", "ثامر", "أ", null, null], ["2026-11-13", "نصير", "ريان", "طاهر", "ثامر", "أ", null, null], ["2026-11-13", "نصير", "ناصر", "فهد", "ثامر", "ب", null, null], ["2026-11-13", "نصير", "ناصر", "فهد", "ثامر", "ب", null, null], ["2026-11-13", "نصير", "ريان", "طاهر", "فهد", "أ", null, null], ["2026-11-13", "نصير", "ريان", "فهد", "ثامر", "ب", null, null], ["2026-11-13", "نصير", "تامر🌹", "ثامر", "فهد", "ب", null, null], ["2026-11-15", "نصير", "تامر🌹", "ثامر", "فهد", "ب", null, null], ["2026-11-15", "نصير", "ريان", "تامر🌹", "فهد", "ب", null, null], ["2026-11-15", "نصير", "تامر🌹", "فهد", "ثامر", "أ", null, null], ["2026-11-17", "نصير", "تامر🌹", "ريان", "إياد", "أ", null, null], ["2026-11-17", "نصير", "تامر🌹", "فهد", "إياد", "ب", null, null], ["2026-11-17", "نصير", "ريان", "فهد", "إياد", "ب", null, null], ["2026-11-17", "نصير", "تامر🌹", "فهد", "إياد", "ب", null, null], ["2026-11-18", "نصير", "محمد فيصل", "فهد", "إياد", "أ", null, null], ["2026-11-18", "نصير", "محمد فيصل", "إياد", "تامر🌹", "ب", null, null], ["2026-11-18", "ثامر", "فهد", "إياد", "تامر🌹", "أ", null, null], ["2026-11-18", "نصير", "محمد فيصل", "فهد", "ثامر", "ب", null, null], ["2026-11-24", "نصير", "ريان", "تامر🌹", "ثامر", "ب", null, null], ["2026-11-24", "نصير", "ريان", "تامر🌹", "ثامر", "أ", "2026-11-24 00:44", "2026-11-24 01:10"], ["2026-11-24", "نصير", "ريان", "تامر🌹", "ثامر", "أ", "2026-11-24 01:10", "2026-11-24 01:56"], ["2026-11-28", "نصير", "ريان", "ناصر", "ثامر", "أ", null, null], ["2026-11-28", "نصير", "ريان", "ناصر", "ثامر", "أ", null, null]]</script>
+<script>
+{
+/* ===== الإعداد: ضع هنا رابط مشاركة ملف الإكسل من OneDrive (عرض فقط) ===== */
+const ONEDRIVE_SHARE_LINK = 'https://1drv.ms/x/c/0a96ec408ee4a637/IQDmojWzS9lOQae0bt0siZd5AUtK68E8X76_1HzrZrLQBq4?e=W2RJkZ';
+const LOCAL_FILE = 'jackaroo.xlsx';
+/* ======================================================================== */
+const pt=s=>s?Date.parse(s.replace(' ','T')):null;
+let G=JSON.parse(document.getElementById('games').textContent).map(g=>({d:g[0],a:[g[1],g[2]],b:[g[3],g[4]],w:g[5],s:pt(g[6]),e:pt(g[7])}));
+let SRC='نسخة محفوظة';
+const VET=20,TVET=10,MP=.3,MT=.2,K=32;
+const AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const DN=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pc=x=>x==null?'—':Math.round(x*100)+'%';
+const pdate=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d))};
+const dLabel=s=>{const t=pdate(s);return DN[t.getUTCDay()]+' '+t.getUTCDate()+'/'+(t.getUTCMonth()+1)};
+const mKey=s=>s.slice(0,7);
+const mName=k=>MN[+k.slice(5)-1]+' '+k.slice(0,4);
+const cnt=(n,one,two,few,many)=>n===1?one:n===2?two:(n>=3&&n<=10?n+' '+few:n+' '+many);
+const winners=g=>g.w==='أ'?g.a:g.b, losers=g=>g.w==='أ'?g.b:g.a;
+const tkey=p=>[...p].sort((x,y)=>x.localeCompare(y,'ar')).join(' + ');
+
+function players(list){const m={};for(const g of list){for(const p of winners(g)){(m[p]??={n:p,g:0,w:0,seq:[]}).g++;m[p].w++;m[p].seq.push(1)}for(const p of losers(g)){(m[p]??={n:p,g:0,w:0,seq:[]}).g++;m[p].seq.push(0)}}return Object.values(m).map(x=>({...x,l:x.g-x.w,r:x.g?x.w/x.g:0}))}
+function teams(list){const m={};for(const g of list){const W=tkey(winners(g)),L=tkey(losers(g));(m[W]??={n:W,g:0,w:0}).g++;m[W].w++;(m[L]??={n:L,g:0,w:0}).g++}return Object.values(m).map(x=>({...x,l:x.g-x.w,r:x.w/x.g}))}
+function rank(arr,th){const v=arr.filter(x=>x.g>=th).sort((a,b)=>b.r-a.r||b.w-a.w||b.g-a.g),n=arr.filter(x=>x.g<th).sort((a,b)=>b.w-a.w||b.r-a.r||b.g-a.g);return{v,n}}
+function elo(){const R={};for(const g of G){for(const p of[...g.a,...g.b])R[p]??=1000;const ra=(R[g.a[0]]+R[g.a[1]])/2,rb=(R[g.b[0]]+R[g.b[1]])/2,ea=1/(1+10**((rb-ra)/400)),sa=g.w==='أ'?1:0;for(const p of g.a)R[p]+=K*(sa-ea);for(const p of g.b)R[p]+=K*((1-sa)-(1-ea))}return R}
+function streak(seq){if(!seq.length)return'';const last=seq[seq.length-1];let c=0;for(let i=seq.length-1;i>=0&&seq[i]===last;i--)c++;return`<span class="${last?'w':'l'}">${last?'فوز':'خسارة'} ${c}</span>`}
+const chips=seq=>'<span class="chips" aria-label="آخر 10">'+seq.slice(-10).map(x=>`<i class="${x?'y':''}"></i>`).join('')+'</span>';
+const bar=r=>`<span class="bar"><i style="width:${Math.max(2,Math.round(r*56))}px"></i><b>${pc(r)}</b></span>`;
+
+function table(el,{v,n},label,extra){
+  const head=`<tr><th>#</th><th>${label}</th><th class="n">لعب</th><th class="n">فوز</th><th class="n hide-s">خسارة</th><th class="n">نسبة الفوز</th>${extra?extra.h:''}</tr>`;
+  const row=(x,i,cls)=>`<tr class="${cls} ${i<3&&cls!=='new'?'r'+(i+1):''}"><td><span class="rk">${i+1}</span></td><td class="nm">${esc(x.n)}</td><td class="n">${x.g}</td><td class="n w">${x.w}</td><td class="n l hide-s">${x.l}</td><td class="n">${bar(x.r)}</td>${extra?extra.c(x):''}</tr>`;
+  const cols=6+(extra?extra.n:0);
+  let h=head+v.map((x,i)=>row(x,i,'vet')).join('');
+  if(n.length){h+=`<tr class="gap"><td colspan="${cols}"><div><span>الجدد — بعدد الفوز</span></div></td></tr>`+n.map((x,i)=>row(x,v.length+i,'new')).join('')}
+  if(!v.length&&!n.length)h=`<tr><td class="empty">لا توجد مباريات بعد</td></tr>`;
+  el.innerHTML=h;
+}
+
+function boot(){
+const months=[...new Set(G.map(g=>mKey(g.d)))].sort();
+const sel=document.getElementById('mSel');
+sel.innerHTML=months.slice().reverse().map(k=>`<option value="${esc(k)}">${esc(mName(k))}</option>`).join('');
+const today=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Riyadh'}));
+const curKey=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0');
+
+function champOf(k){const list=G.filter(g=>mKey(g.d)===k),th=Math.ceil(list.length*MP),r=rank(players(list),th);return{list,th,r,top:r.v[0]||r.n[0]}}
+
+function renderMonth(k){
+  const {list,th,r,top}=champOf(k);
+  const isCur=k===curKey;
+  const y=+k.slice(0,4),mo=+k.slice(5),dim=new Date(y,mo,0).getDate();
+  const left=isCur?dim-today.getDate():0;
+  document.getElementById('cLb').textContent=(isCur?'متصدر ':'بطل ')+mName(k);
+  document.getElementById('cWho').textContent=top?top.n:'—';
+  document.getElementById('cPct').textContent=top?pc(top.r):'';
+  document.getElementById('cRec').textContent=top?`${top.w} فوز · ${top.l} خسارة · ${top.g} مباراة`:'';
+  const durs=list.map(g=>g.s&&g.e?(new Date(g.e)-new Date(g.s))/6e4:0).filter(x=>x>0&&x<300);
+  const avg=durs.length?Math.round(durs.reduce((a,b)=>a+b,0)/durs.length):null;
+  const tr=rank(teams(list),Math.ceil(list.length*MT));const bt=tr.v[0];
+  document.getElementById('facts').innerHTML=
+   `<div class="f"><b>${list.length}</b><span>مباريات ${esc(mName(k))}</span></div>`+
+   `<div class="f"><b>${isCur?(left===0?'آخر يوم':cnt(left,'يوم واحد','يومان','أيام','يوماً')):'انتهى'}</b><span>${isCur?'متبقي على نهاية الشهر':'الشهر'}</span></div>`+
+   `<div class="f"><b>${avg?avg+' د':'—'}</b><span>متوسط وقت المباراة${durs.length?' · من '+durs.length+' مباراة موقّتة':''}</span></div>`+
+   `<div class="f"><b>${th}</b><span>مباراة حد المخضرمين (30٪)</span></div>`+
+   `<div class="f w"><b>${bt?esc(bt.n)+' · <bdi>'+pc(bt.r)+'</bdi>':'—'}</b><span>أفضل فريق في الشهر${bt?' · '+bt.g+' مباراة':''}</span></div>`;
+  document.getElementById('mNote').textContent=`المخضرمين (${th} مباراة فأكثر) بنسبة الفوز، ثم الجدد بعدد الفوز`;
+  table(document.getElementById('mP'),r,'اللاعب');
+  document.getElementById('tNote').textContent=`المخضرمين (${Math.ceil(list.length*MT)} مباراة فأكثر) بنسبة الفوز`;
+  table(document.getElementById('mT'),{v:tr.v.slice(0,8),n:tr.n.slice(0,4)},'الفريق');
+  const lastD=list.length?list[list.length-1].d:null, dl=list.filter(g=>g.d===lastD);
+  document.getElementById('dT').textContent=lastD?`آخر يوم لعب — ${dLabel(lastD)} · ${cnt(dl.length,'مباراة واحدة','مباراتان','مباريات','مباراة')}`:'آخر يوم لعب';
+  const dp=players(dl).sort((a,b)=>b.w-a.w||b.r-a.r);
+  table(document.getElementById('mD'),{v:dp,n:[]},'اللاعب');
+}
+
+function renderOverall(){
+  const R=elo(),r=rank(players(G),VET);
+  document.getElementById('oNote').textContent=`${G.length} مباراة · المخضرمين (${VET} مباراة فأكثر) بنسبة الفوز، ثم الجدد بعدد الفوز`;
+  table(document.getElementById('oP'),r,'اللاعب',{n:3,h:'<th class="n">التقييم</th><th>السلسلة</th><th>آخر 10</th>',c:x=>`<td class="n num">${Math.round(R[x.n])}</td><td>${streak(x.seq)}</td><td>${chips(x.seq)}</td>`});
+  document.getElementById('otNote').textContent=`المخضرمين (${TVET} مباريات فأكثر) بنسبة الفوز`;
+  const t=rank(teams(G),TVET);table(document.getElementById('oT'),{v:t.v.slice(0,10),n:t.n.slice(0,5)},'الفريق');
+  document.getElementById('champs').innerHTML=months.map(k=>{const c=champOf(k),live=k===curKey;return`<div class="cm ${live?'live':''}"><div class="m">${esc(mName(k))}${live?' · جارٍ':''}</div><div class="p">${c.top?esc(c.top.n):'—'}</div><div class="s">${c.top?pc(c.top.r)+' · '+c.top.w+' فوز':''}</div></div>`}).join('');
+}
+
+const tabs={month:document.getElementById('t-month'),overall:document.getElementById('t-overall')};
+function show(v){for(const[k,b]of Object.entries(tabs)){b.setAttribute('aria-selected',k===v);document.getElementById('v-'+k).hidden=k!==v}sel.hidden=v!=='month'}
+tabs.month.onclick=()=>{location.hash='month'};tabs.overall.onclick=()=>{location.hash='overall'};
+const route=()=>show(location.hash==='#overall'?'overall':'month');
+addEventListener('hashchange',route);
+sel.onchange=()=>renderMonth(sel.value);
+const startK=months.includes(curKey)?curKey:months[months.length-1];
+sel.value=startK;renderMonth(startK);renderOverall();route();
+const lg=G[G.length-1];document.getElementById('upd').textContent=(lg?'آخر مباراة: '+dLabel(lg.d)+' · ':'')+SRC;
+document.getElementById('foot').textContent='الأرقام محسوبة من سجل المباريات · '+G.length+' مباراة مسجّلة';
+}
+
+const ser2d=v=>{const t=new Date(Math.round((v-25569)*864e5));return t.toISOString().slice(0,10)};
+const ser2ms=v=>typeof v==='number'&&v>1000?Math.round((v-25569)*864e5):null;
+function parseBook(buf){
+  const wb=XLSX.read(buf,{type:'array'});
+  const name=wb.SheetNames.find(n=>n.trim()==='المباريات')||wb.SheetNames[1];
+  const rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:true,defval:null});
+  const out=[];
+  for(const r of rows.slice(1)){
+    const d=r[1],p=[r[3],r[4],r[5],r[6]].map(x=>x==null?'':String(x).trim()),w=r[7]==null?'':String(r[7]).trim();
+    if(typeof d!=='number'||p.some(x=>!x)||new Set(p).size<4||(w!=='أ'&&w!=='ب'))continue;
+    out.push({d:ser2d(d),a:[p[0],p[1]],b:[p[2],p[3]],w,s:ser2ms(r[11]),e:ser2ms(r[12])});
+  }
+  return out;
+}
+const shareApi=u=>'https://api.onedrive.com/v1.0/shares/u!'+btoa(unescape(encodeURIComponent(u))).replace(/=+$/,'').replace(/\//g,'_').replace(/\+/g,'-')+'/root/content';
+async function tryLoad(url,label){
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),12000);
+  try{const r=await fetch(url,{cache:'no-store',signal:ctl.signal});if(!r.ok)throw 0;const g=parseBook(await r.arrayBuffer());if(!g.length)throw 0;G=g;SRC=label;return true}
+  catch(e){return false}finally{clearTimeout(tm)}
+}
+boot();
+(async()=>{
+  if(typeof XLSX==='undefined')return;
+  let ok=false;
+  if(ONEDRIVE_SHARE_LINK&&!ONEDRIVE_SHARE_LINK.startsWith('__'))ok=await tryLoad(shareApi(ONEDRIVE_SHARE_LINK),'مباشر من الإكسل');
+  if(!ok)ok=await tryLoad(LOCAL_FILE+'?v='+Date.now(),'من ملف الإكسل');
+  if(ok)boot();
+})();
+}
+</script>
+</body>
+</html>
