@@ -137,7 +137,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:10px 16px 40px
 {
 /* ===== الإعداد: ضع هنا رابط مشاركة ملف الإكسل من OneDrive (عرض فقط) ===== */
 const ONEDRIVE_SHARE_LINK = 'https://1drv.ms/x/c/0a96ec408ee4a637/IQDmojWzS9lOQae0bt0siZd5AUtK68E8X76_1HzrZrLQBq4?e=W2RJkZ';
-const LOCAL_FILE = 'jackaroo.xlsx';
+const LOCAL_FILE = encodeURI('جاكارو - الأحد.xlsx');
 /* ======================================================================== */
 const pt=s=>s?Date.parse(s.replace(' ','T')):null;
 let G=JSON.parse(document.getElementById('games').textContent).map(g=>({d:g[0],a:[g[1],g[2]],b:[g[3],g[4]],w:g[5],s:pt(g[6]),e:pt(g[7])}));
