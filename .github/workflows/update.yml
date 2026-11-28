@@ -1,0 +1,29 @@
+name: تحديث من OneDrive
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: تنزيل ملف الإكسل
+        run: |
+          LINK='https://1drv.ms/x/c/0a96ec408ee4a637/IQDmojWzS9lOQae0bt0siZd5AUtK68E8X76_1HzrZrLQBq4?e=W2RJkZ'
+          OUT='جاكارو - الأحد.xlsx'
+          ENC=$(printf '%s' "$LINK" | base64 -w0 | tr '/+' '_-' | tr -d '=')
+          ok=0
+          for U in "$LINK&download=1" "https://api.onedrive.com/v1.0/shares/u!$ENC/root/content"; do
+            if curl -fsSL -A "Mozilla/5.0" "$U" -o new.xlsx && [ "$(head -c2 new.xlsx)" = "PK" ]; then ok=1; break; fi
+          done
+          [ $ok = 1 ] || { echo "تعذر تنزيل الملف من OneDrive"; exit 1; }
+          mv new.xlsx "$OUT"
+      - name: حفظ التحديث
+        run: |
+          git config user.name "jackaroo-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || (git commit -m "تحديث تلقائي" && git push)
