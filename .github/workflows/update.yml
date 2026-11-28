@@ -13,13 +13,28 @@ jobs:
       - name: تنزيل ملف الإكسل
         run: |
           LINK='https://1drv.ms/x/c/0a96ec408ee4a637/IQDmojWzS9lOQae0bt0siZd5AUtK68E8X76_1HzrZrLQBq4?e=W2RJkZ'
+          CID='0A96EC408EE4A637'
+          RES='0A96EC408EE4A637!sb335a2e6d94b414ea7b46edd2c899779'
           OUT='جاكارو - الأحد.xlsx'
           ENC=$(printf '%s' "$LINK" | base64 -w0 | tr '/+' '_-' | tr -d '=')
-          ok=0
-          for U in "$LINK&download=1" "https://api.onedrive.com/v1.0/shares/u!$ENC/root/content"; do
-            if curl -fsSL -A "Mozilla/5.0" "$U" -o new.xlsx && [ "$(head -c2 new.xlsx)" = "PK" ]; then ok=1; break; fi
+          BASE="${LINK%%\?*}"
+          ENC2=$(printf '%s' "$BASE" | base64 -w0 | tr '/+' '_-' | tr -d '=')
+          FINAL=$(curl -sIL -A "Mozilla/5.0" -o /dev/null -w '%{url_effective}' "$LINK")
+          echo "::warning::الرابط النهائي: $FINAL"
+          ok=0; i=0
+          for U in \
+            "$LINK&download=1" \
+            "https://api.onedrive.com/v1.0/shares/u!$ENC/root/content" \
+            "https://api.onedrive.com/v1.0/shares/u!$ENC2/root/content" \
+            "https://onedrive.live.com/download?cid=$CID&resid=$RES" \
+            "${FINAL}&download=1"; do
+            i=$((i+1))
+            CODE=$(curl -sL -A "Mozilla/5.0" -o new.xlsx -w '%{http_code}' "$U")
+            HEAD=$(head -c2 new.xlsx 2>/dev/null)
+            echo "::warning::طريقة $i: HTTP $CODE — بداية الملف: $HEAD"
+            if [ "$HEAD" = "PK" ]; then ok=1; echo "::notice::نجحت الطريقة $i"; break; fi
           done
-          [ $ok = 1 ] || { echo "تعذر تنزيل الملف من OneDrive"; exit 1; }
+          [ $ok = 1 ] || { echo "::error::تعذر تنزيل الملف من OneDrive بكل الطرق"; exit 1; }
           mv new.xlsx "$OUT"
       - name: حفظ التحديث
         run: |
