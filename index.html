@@ -175,11 +175,12 @@ function table(el,{v,n},label,extra){
 }
 
 function boot(){
-const months=[...new Set(G.map(g=>mKey(g.d)))].sort();
-const sel=document.getElementById('mSel');
-sel.innerHTML=months.slice().reverse().map(k=>`<option value="${esc(k)}">${esc(mName(k))}</option>`).join('');
 const today=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Riyadh'}));
 const curKey=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0');
+const months=[...new Set([...G.map(g=>mKey(g.d)),curKey])].sort();
+const sel=document.getElementById('mSel');
+sel.innerHTML=months.slice().reverse().map(k=>`<option value="${esc(k)}">${esc(mName(k))}</option>`).join('');
+
 
 function champOf(k){const list=G.filter(g=>mKey(g.d)===k),th=Math.ceil(list.length*MP),r=rank(players(list),th);return{list,th,r,top:r.v[0]||r.n[0]}}
 
@@ -191,7 +192,7 @@ function renderMonth(k){
   document.getElementById('cLb').textContent=(isCur?'متصدر ':'بطل ')+mName(k);
   document.getElementById('cWho').textContent=top?top.n:'—';
   document.getElementById('cPct').textContent=top?pc(top.r):'';
-  document.getElementById('cRec').textContent=top?`${top.w} فوز · ${top.l} خسارة · ${top.g} مباراة`:'';
+  document.getElementById('cRec').textContent=top?`${top.w} فوز · ${top.l} خسارة · ${top.g} مباراة`:'بانتظار أول مباراة';
   const durs=list.map(g=>g.s&&g.e?(new Date(g.e)-new Date(g.s))/6e4:0).filter(x=>x>0&&x<300);
   const avg=durs.length?Math.round(durs.reduce((a,b)=>a+b,0)/durs.length):null;
   const tr=rank(teams(list),Math.ceil(list.length*MT));const bt=tr.v[0];
