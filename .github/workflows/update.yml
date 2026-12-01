@@ -5,6 +5,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: onedrive-update
+  cancel-in-progress: false
 jobs:
   update:
     runs-on: ubuntu-latest
@@ -19,17 +22,12 @@ jobs:
           TOKEN=$(curl -s -A "$UA" -H "Content-Type: application/json" \
             -d '{"appId":"5cbed6ac-a083-4e14-b191-b4ba07653de2"}' \
             https://api-badgerp.svc.ms/v1.0/token | python3 -c "import sys,json;print(json.load(sys.stdin).get('token',''))" 2>/dev/null)
-          [ -n "$TOKEN" ] && echo "::warning::تم الحصول على رمز الدخول" || echo "::warning::ما انحصل رمز الدخول"
-          ok=0; i=0
+          ok=0
           for U in \
             "https://my.microsoftpersonalcontent.com/_api/v2.0/shares/u!$ENC/driveitem/content" \
             "https://api.onedrive.com/v1.0/shares/u!$ENC/root/content"; do
-            i=$((i+1))
-            CODE=$(curl -sL -A "$UA" -H "Authorization: Badger $TOKEN" -H "Prefer: autoredeem" \
-              -o new.xlsx -w '%{http_code}' "$U")
-            HEAD=$(head -c2 new.xlsx 2>/dev/null)
-            echo "::warning::طريقة $i: HTTP $CODE — بداية الملف: $HEAD"
-            if [ "$HEAD" = "PK" ]; then ok=1; echo "::notice::نجحت الطريقة $i"; break; fi
+            curl -sL -A "$UA" -H "Authorization: Badger $TOKEN" -H "Prefer: autoredeem" -o new.xlsx "$U"
+            if [ "$(head -c2 new.xlsx 2>/dev/null)" = "PK" ]; then ok=1; break; fi
           done
           [ $ok = 1 ] || { echo "::error::تعذر تنزيل الملف من OneDrive"; exit 1; }
           mv new.xlsx "$OUT"
@@ -38,4 +36,10 @@ jobs:
           git config user.name "jackaroo-bot"
           git config user.email "actions@users.noreply.github.com"
           git add -A
-          git diff --cached --quiet || (git commit -m "تحديث تلقائي" && git push)
+          git diff --cached --quiet && exit 0
+          git commit -m "تحديث تلقائي"
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin main && git push && exit 0
+            sleep 5
+          done
+          exit 1
