@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: تنزيل ملف الإكسل
         run: |
-          LINK='https://1drv.ms/x/c/0a96ec408ee4a637/IQDmojWzS9lOQae0bt0siZd5AUtK68E8X76_1HzrZrLQBq4?e=W2RJkZ'
+          LINK='https://1drv.ms/x/c/0a96ec408ee4a637/IQBbzPWkCCvQT67iXOczCD-IAXT50xmIuB1OlelTS9wZ64A?e=A85G6v'
           OUT='جاكارو - الأحد.xlsx'
           UA="Mozilla/5.0"
           ENC=$(printf '%s' "$LINK" | base64 -w0 | tr '/+' '_-' | tr -d '=')
